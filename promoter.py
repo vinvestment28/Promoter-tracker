@@ -89,8 +89,6 @@ def bse(seen):
                 text = f"{a.get('NEWSSUB')} {a.get('HEADLINE')}".lower()
                 if any(w in text for w in ("trading window", "pledge", "encumb")):
                     continue
-                if not any(w in text for w in ("promoter", "7(2)", "7 (2)")):
-                    continue
                 out.append((a.get("SLONGNAME") or str(a.get("SCRIP_CD")), a.get("NEWSSUB") or "",
                             f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{pdf}" if pdf else ""))
             time.sleep(1)
