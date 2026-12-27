@@ -74,7 +74,7 @@ def bse(seen):
     from bse import BSE
     out = []
     with BSE(download_folder=tempfile.gettempdir()) as b:
-        for page in range(1, 11):
+        for page in range(1, 31):
             data = b.announcements(page_no=page, from_date=FROM.replace(tzinfo=None),
                                    to_date=NOW.replace(tzinfo=None), category="Insider Trading / SAST")
             table = data.get("Table") or []
@@ -86,6 +86,11 @@ def bse(seen):
                     continue
                 seen[key] = f"{NOW:%Y-%m-%d}"
                 pdf = a.get("ATTACHMENTNAME")
+                text = f"{a.get('NEWSSUB')} {a.get('HEADLINE')}".lower()
+                if any(w in text for w in ("trading window", "pledge", "encumb")):
+                    continue
+                if not any(w in text for w in ("promoter", "7(2)", "7 (2)")):
+                    continue
                 out.append((a.get("SLONGNAME") or str(a.get("SCRIP_CD")), a.get("NEWSSUB") or "",
                             f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{pdf}" if pdf else ""))
             time.sleep(1)
