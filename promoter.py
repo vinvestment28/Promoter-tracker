@@ -73,10 +73,11 @@ def nse(seen):
     return rows, failed
 
 def bse(seen):
-    r = requests.get("https://api.bseindia.com/BseIndiaAPI/api/getCorp_Regulation_ng/w", timeout=60,
-                     headers={**UA, "Referer": "https://www.bseindia.com/", "Origin": "https://www.bseindia.com"},
-                     params={"scripCode": "", "Regulation": "", "fromDT": f"{FROM:%Y%m%d}",
-                             "ToDate": f"{NOW:%Y%m%d}", "Isdefault": "2"})
+    from bse import BSE
+    with BSE(download_folder=".") as b:     # the library's connection settings, which BSE accepts
+        r = b.session.get("https://api.bseindia.com/BseIndiaAPI/api/getCorp_Regulation_ng/w", timeout=60,
+                          params={"scripCode": "", "Regulation": "", "fromDT": f"{FROM:%Y%m%d}",
+                                  "ToDate": f"{NOW:%Y%m%d}", "Isdefault": "2"})
     r.raise_for_status()
     rows = []
     for d in r.json()["Table"]:
